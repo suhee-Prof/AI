@@ -1,10 +1,17 @@
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>점심 메뉴 룰렛</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<title>점심 메뉴 룰렛</title>
+<meta name="theme-color" content="#ff8fb3" />
+<meta name="description" content="AI가 고민을 끝내주는 점심 메뉴 룰렛 앱" />
+
+<meta property="og:title" content="점심 메뉴 룰렛" />
+<meta property="og:description" content="파이차트 룰렛을 돌려 오늘의 점심 메뉴를 골라보세요." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://suhee-prof.github.io/AI/" />
+<meta property="og:image" content="https://suhee-prof.github.io/AI/og.png" />
+<meta property="og:locale" content="ko_KR" />
+
+<link rel="icon" href="./icon.png" type="image/png" />
+<link rel="apple-touch-icon" href="./icon.png" />
+<link rel="manifest" href="./manifest.json" />
   <style>
     * {
       box-sizing: border-box;
@@ -689,6 +696,15 @@
   </div>
 
   <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((error) => {
+          console.error("Service Worker 등록 실패:", error);
+        });
+      });
+    }
+
+    
     const wheelGroup = document.getElementById("wheelGroup");
     const menuInput = document.getElementById("menuInput");
     const resultText = document.getElementById("resultText");
@@ -986,6 +1002,18 @@
 
     renderWheel();
     gsap.set(wheelGroup, { rotation: 0, transformOrigin: "50% 50%" });
+
+    let deferredPrompt = null;
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      deferredPrompt = event;
+      console.log("PWA 설치 프롬프트 사용 가능");
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredPrompt = null;
+      console.log("PWA 설치 완료");
+    });
   </script>
 </body>
 </html>
